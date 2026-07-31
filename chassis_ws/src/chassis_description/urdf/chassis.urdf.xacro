@@ -1,0 +1,118 @@
+<?xml version="1.0"?>
+<robot name="chassis" xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- ============ 参数(按实车尺寸修改) ============ -->
+  <xacro:property name="base_len"   value="0.20"/>   <!-- 车体长 m -->
+  <xacro:property name="base_wid"   value="0.16"/>   <!-- 车体宽 m -->
+  <xacro:property name="base_hgt"   value="0.06"/>   <!-- 车体高 m -->
+  <xacro:property name="wheel_r"    value="0.0325"/> <!-- 轮半径 m -->
+  <xacro:property name="wheel_w"    value="0.025"/>  <!-- 轮厚 m -->
+  <xacro:property name="wheel_sep"  value="0.17"/>   <!-- 左右轮间距(轮距) m -->
+  <xacro:property name="base_clr"   value="0.02"/>   <!-- 底盘离地 m -->
+  <xacro:property name="caster_r"   value="0.015"/>  <!-- 万向轮半径 m -->
+
+  <!-- ============ 材质 ============ -->
+  <material name="blue">  <color rgba="0.2 0.4 0.9 1.0"/></material>
+  <material name="black"> <color rgba="0.1 0.1 0.1 1.0"/></material>
+  <material name="gray">  <color rgba="0.5 0.5 0.5 1.0"/></material>
+  <material name="red">   <color rgba="0.9 0.1 0.1 1.0"/></material>
+
+  <!-- ============ base_footprint(地面投影,导航根坐标) ============ -->
+  <link name="base_footprint"/>
+
+  <!-- ============ 车体 base_link ============ -->
+  <link name="base_link">
+    <visual>
+      <geometry><box size="${base_len} ${base_wid} ${base_hgt}"/></geometry>
+      <material name="blue"/>
+    </visual>
+    <collision>
+      <geometry><box size="${base_len} ${base_wid} ${base_hgt}"/></geometry>
+    </collision>
+    <inertial>
+      <mass value="1.5"/>
+      <inertia ixx="0.01" ixy="0" ixz="0" iyy="0.01" iyz="0" izz="0.01"/>
+    </inertial>
+  </link>
+
+  <joint name="base_joint" type="fixed">
+    <parent link="base_footprint"/>
+    <child  link="base_link"/>
+    <origin xyz="0 0 ${base_clr + base_hgt/2}" rpy="0 0 0"/>
+  </joint>
+
+  <!-- ============ 驱动轮宏 ============ -->
+  <xacro:macro name="wheel" params="name side">
+    <link name="${name}_wheel_link">
+      <visual>
+        <origin xyz="0 0 0" rpy="1.5708 0 0"/>
+        <geometry><cylinder radius="${wheel_r}" length="${wheel_w}"/></geometry>
+        <material name="black"/>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0" rpy="1.5708 0 0"/>
+        <geometry><cylinder radius="${wheel_r}" length="${wheel_w}"/></geometry>
+      </collision>
+      <inertial>
+        <mass value="0.05"/>
+        <inertia ixx="0.001" ixy="0" ixz="0" iyy="0.001" iyz="0" izz="0.001"/>
+      </inertial>
+    </link>
+    <joint name="${name}_wheel_joint" type="continuous">
+      <parent link="base_link"/>
+      <child  link="${name}_wheel_link"/>
+      <origin xyz="0 ${side * wheel_sep/2} ${-base_hgt/2 - base_clr + wheel_r}" rpy="0 0 0"/>
+      <axis xyz="0 1 0"/>
+    </joint>
+  </xacro:macro>
+
+  <xacro:wheel name="left"  side="1"/>
+  <xacro:wheel name="right" side="-1"/>
+
+  <!-- ============ 前万向轮 ============ -->
+  <link name="caster_link">
+    <visual>
+      <geometry><sphere radius="${caster_r}"/></geometry>
+      <material name="gray"/>
+    </visual>
+    <collision><geometry><sphere radius="${caster_r}"/></geometry></collision>
+    <inertial>
+      <mass value="0.02"/>
+      <inertia ixx="0.0001" ixy="0" ixz="0" iyy="0.0001" iyz="0" izz="0.0001"/>
+    </inertial>
+  </link>
+  <joint name="caster_joint" type="fixed">
+    <parent link="base_link"/>
+    <child  link="caster_link"/>
+    <origin xyz="${base_len/2 - caster_r} 0 ${-base_hgt/2 - base_clr + caster_r}" rpy="0 0 0"/>
+  </joint>
+
+  <!-- ============ 激光雷达 N10 ============ -->
+  <link name="laser_link">
+    <visual>
+      <geometry><cylinder radius="0.035" length="0.04"/></geometry>
+      <material name="red"/>
+    </visual>
+  </link>
+  <joint name="laser_joint" type="fixed">
+    <parent link="base_link"/>
+    <child  link="laser_link"/>
+    <!-- 抬高使雷达底面高于车顶,避免与车顶共面(z-fighting) -->
+    <origin xyz="0 0 ${base_hgt/2 + 0.04}" rpy="0 0 0"/>
+  </joint>
+
+  <!-- ============ 相机 Astra Pro ============ -->
+  <link name="camera_link">
+    <visual>
+      <geometry><box size="0.03 0.10 0.03"/></geometry>
+      <material name="black"/>
+    </visual>
+  </link>
+  <joint name="camera_joint" type="fixed">
+    <parent link="base_link"/>
+    <child  link="camera_link"/>
+    <!-- 相机整体探出车头 2cm,避免相机盒子嵌进车体表面(z-fighting) -->
+    <origin xyz="${base_len/2 + 0.015} 0 ${base_hgt/2 - 0.015}" rpy="0 0 0"/>
+  </joint>
+
+</robot>
