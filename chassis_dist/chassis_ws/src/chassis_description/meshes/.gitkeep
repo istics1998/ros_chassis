@@ -1,0 +1,2 @@
+# 占位文件:保留 meshes/ 空目录,使 clone 后 CMakeLists 的 install(DIRECTORY ... meshes) 不报错。
+# 以后放 .stl/.dae 车模型到这里即可。
