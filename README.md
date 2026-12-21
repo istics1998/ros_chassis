@@ -28,6 +28,15 @@
 
 需要 **Ubuntu 22.04 + ROS2 Humble**。
 
+`/media/ist/KINGSTON/ros2_ws` 是独立的 Livox 与 Unitree 驱动试验工作区，最终底盘控制不依赖它。其 `build/`、`install/`、`log/` 是可再生成产物；复现本仓库无需复制该工作区。
+
+首次构建前安装依赖：
+
+```bash
+sudo apt update
+sudo apt install python3-colcon-common-extensions python3-serial ros-humble-xacro ros-humble-robot-state-publisher ros-humble-joint-state-publisher ros-humble-rviz2 ros-humble-teleop-twist-keyboard
+```
+
 ```bash
 git clone https://github.com/istics1998/ros_chassis.git
 cd ros_chassis/chassis_ws
